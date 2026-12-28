@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { BIN_DIR, EVM_BIN, GETH_BIN, GO, VIC_GETH_PATH } from "../config.ts";
+import { BIN_DIR, DBGET_BIN, EVM_BIN, GETH_BIN, GO, VIC_GETH_PATH } from "../config.ts";
 import { run } from "../exec.ts";
 
 const BUILD_INFO = resolve(BIN_DIR, "BUILD_INFO");
@@ -27,6 +27,7 @@ export async function build(): Promise<BuildInfo> {
     console.log(`[build] ${GO} build -o ${out} ${pkg}`);
     await run([GO, "build", "-o", out, pkg], { cwd: VIC_GETH_PATH });
   }
+  await run([GO, "build", "-o", DBGET_BIN, "."], { cwd: resolve(import.meta.dir, "dbget") });
   const info: BuildInfo = {
     vicGethPath: VIC_GETH_PATH,
     commit: (await run(["git", "rev-parse", "HEAD"], { cwd: VIC_GETH_PATH })).trim(),
@@ -41,7 +42,7 @@ export async function build(): Promise<BuildInfo> {
 
 /** Read the info of the last build; throws if the binaries are missing. */
 export async function readBuildInfo(): Promise<BuildInfo> {
-  for (const bin of [GETH_BIN, EVM_BIN, BUILD_INFO]) {
+  for (const bin of [GETH_BIN, EVM_BIN, DBGET_BIN, BUILD_INFO]) {
     if (!existsSync(bin)) throw new Error(`missing ${bin}; run \`bun run build\` first`);
   }
   return Bun.file(BUILD_INFO).json();

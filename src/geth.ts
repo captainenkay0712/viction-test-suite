@@ -1,13 +1,13 @@
 import { resolve } from "node:path";
 import type { Hex } from "viem";
-import { GETH_BIN } from "./config.ts";
+import { DBGET_BIN, GETH_BIN } from "./config.ts";
 import { run } from "./exec.ts";
 
 
 /** Initialise a datadir from a genesis file and return the genesis hash stored in it. */
 export async function initDatadir(datadir: string, genesisPath: string): Promise<Hex> {
   await run([GETH_BIN, "--datadir", datadir, "init", genesisPath]);
-  const out = await run([GETH_BIN, "--datadir", datadir, "db", "get", canonicalHashKey(0)]);
+  const out = await run([DBGET_BIN, datadir, canonicalHashKey(0)]);
   const match = out.match(/: (0x[0-9a-f]{64})\s*$/);
   if (!match) throw new Error(`could not read genesis hash from ${datadir}: ${out}`);
   return match[1] as Hex;
@@ -27,7 +27,7 @@ export function canonicalHashKey(n: number): Hex {
 
 /** Canonical hash of block n in a stopped node's datadir, or undefined when it has none. */
 export async function canonicalHash(datadir: string, n: number): Promise<Hex | undefined> {
-  const out = await run([GETH_BIN, "--datadir", datadir, "db", "get", canonicalHashKey(n)]).catch((err: Error) => {
+  const out = await run([DBGET_BIN, datadir, canonicalHashKey(n)]).catch((err: Error) => {
     if (/not found/i.test(err.message)) return "";
     throw err;
   });

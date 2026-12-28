@@ -49,9 +49,10 @@ const logSize = async (node: NetworkNode) => (await Bun.file(node.logPath).text(
  */
 async function loadedHead(node: NetworkNode, from: number): Promise<{ number: number; hash: string }> {
   const text = (await Bun.file(node.logPath).text()).slice(from);
-  const matches = [...text.matchAll(/Loaded most recent local full block\s+number=(\d+)\s+hash=([0-9a-f]{6}\.\.[0-9a-f]{6})/g)];
+  // geth 1.9.25 logs the terminal hash as "abcdef…123456" (quoted, with an ellipsis), 1.10 as abcdef..123456.
+  const matches = [...text.matchAll(/Loaded most recent local full block\s+number=(\d+)\s+hash="?([0-9a-f]{6})(?:\.\.|…)([0-9a-f]{6})"?/g)];
   if (matches.length === 0) throw new Error(`${node.name}: no "Loaded most recent local full block" line after its restart`);
-  return { number: Number(matches.at(-1)![1]), hash: matches.at(-1)![2]! };
+  return { number: Number(matches.at(-1)![1]), hash: `${matches.at(-1)![2]}..${matches.at(-1)![3]}` };
 }
 const terminal = (hash: Hex | undefined) => (hash ? `${hash.slice(2, 8)}..${hash.slice(-6)}` : "none");
 

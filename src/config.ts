@@ -10,6 +10,8 @@ export const RUN_ROOT = resolve(ROOT, ".run");
 export const BIN_DIR = resolve(RUN_ROOT, "bin");
 export const GETH_BIN = resolve(BIN_DIR, "geth");
 export const EVM_BIN = resolve(BIN_DIR, "evm");
+/** Raw key reader for stopped datadirs (src/build/dbget): geth 1.9.25 has no `geth db get`. */
+export const DBGET_BIN = resolve(BIN_DIR, "dbget");
 
 /** vic-geth checkout under test. */
 export const VIC_GETH_PATH = resolve(process.env.VIC_GETH_PATH ?? resolve(ROOT, "../vic-geth"));
